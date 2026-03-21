@@ -23,32 +23,31 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage("")
-
+  
     try {
-
       const res = await fetch(`${backendURL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify(form)
       })
-
+  
       const data = await res.json();
-
+  
       if (!data.success) {
         setMessage(data.message);
         return;
       }
       
-      // Simpan token JWT dari backend
-      localStorage.setItem("token", data.token);  // <-- simpan token
+      // 🔥 PENTING: simpan token murni JWT, tanpa "Bearer "
+      localStorage.setItem("token", data.token);
       localStorage.setItem("loggedIn", "true");
       
       console.log("LOGIN SUCCESS");
       console.log("Token:", localStorage.getItem("token"));
       
       window.location.href = "/posts";
-
+  
     } catch (err) {
       console.error(err)
       setMessage("Login gagal")
