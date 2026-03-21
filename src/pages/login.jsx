@@ -33,19 +33,21 @@ export default function Login() {
         body: JSON.stringify(form)
       })
 
-      const data = await res.json()
+      const data = await res.json();
 
-    if (!data.success) {
-    setMessage(data.message)
-    return
-    }
-
-    localStorage.setItem("loggedIn", "true")
-
-    console.log("LOGIN SUCCESS")
-    console.log("localStorage:", localStorage.getItem("loggedIn"))
-
-    window.location.href = "/posts"
+      if (!data.success) {
+        setMessage(data.message);
+        return;
+      }
+      
+      // Simpan token JWT dari backend
+      localStorage.setItem("token", data.token);  // <-- simpan token
+      localStorage.setItem("loggedIn", "true");
+      
+      console.log("LOGIN SUCCESS");
+      console.log("Token:", localStorage.getItem("token"));
+      
+      window.location.href = "/posts";
 
     } catch (err) {
       console.error(err)
