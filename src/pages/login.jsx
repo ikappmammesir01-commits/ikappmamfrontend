@@ -47,7 +47,7 @@ export default function Login() {
       // beri timeout minimal sebelum redirect supaya PostContext bisa membaca token
       setTimeout(() => {
         window.location.href = "/posts";
-      }, 50);
+      }, 150);
       
       console.log("LOGIN SUCCESS");
       console.log("Token:", localStorage.getItem("token"));
