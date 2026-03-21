@@ -9,24 +9,15 @@ export default function PostContextProvider({ children }) {
   // Backend URL dari environment variable
   const backendURL = import.meta.env.VITE_API_URL;
 
-  // Ambil token dari localStorage
-  // postcontext.jsx
-  const getToken = () => {
-    const token = localStorage.getItem("token");
-    if (!token) return null;
-    // hapus spasi ekstra atau 'Bearer ' jika ada
-    return token.trim();
-  };
-
   // 🔥 FETCH SEMUA POST
   const fetchPosts = useCallback(async () => {
     try {
-      const token = getToken();
-      console.log("Sending token to backend:", token); // 🔥 debug
       const res = await fetch(`${backendURL}/posts`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        credentials: "include",
+        credentials: "include", // kirim cookie HttpOnly
       });
+
+      if (!res.ok) throw new Error("Gagal mengambil posts");
+
       const data = await res.json();
       setPosts(data);
     } catch (err) {
@@ -42,19 +33,17 @@ export default function PostContextProvider({ children }) {
   const addPost = useCallback(
     async (newPost) => {
       try {
-        const token = getToken();
-        console.log("Sending token to backend:", token);
         const res = await fetch(`${backendURL}/posts`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            ...(token && { Authorization: `Bearer ${token}` }),
           },
-          credentials: "include",
+          credentials: "include", // kirim cookie
           body: JSON.stringify(newPost),
         });
 
         if (!res.ok) throw new Error("Gagal menambahkan post");
+
         const data = await res.json();
         setPosts((prev) => [data, ...prev]);
       } catch (err) {
@@ -69,19 +58,17 @@ export default function PostContextProvider({ children }) {
   const updatePost = useCallback(
     async (id, updatedPost) => {
       try {
-        const token = getToken();
-        console.log("Sending token to backend:", token);
         const res = await fetch(`${backendURL}/posts/${id}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            ...(token && { Authorization: `Bearer ${token}` }),
           },
-          credentials: "include",
+          credentials: "include", // kirim cookie
           body: JSON.stringify(updatedPost),
         });
 
         if (!res.ok) throw new Error("Gagal update post");
+
         const data = await res.json();
         setPosts((prev) =>
           prev.map((post) => (post._id === id ? data : post))
@@ -98,15 +85,13 @@ export default function PostContextProvider({ children }) {
   const deletePost = useCallback(
     async (id) => {
       try {
-        const token = getToken();
-        console.log("Sending token to backend:", token);
         const res = await fetch(`${backendURL}/posts/${id}`, {
           method: "DELETE",
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-          credentials: "include",
+          credentials: "include", // kirim cookie
         });
 
         if (!res.ok) throw new Error("Gagal hapus post");
+
         setPosts((prev) => prev.filter((post) => post._id !== id));
       } catch (err) {
         console.error(err);
