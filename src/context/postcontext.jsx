@@ -10,11 +10,12 @@ export default function PostContextProvider({ children }) {
   const backendURL = import.meta.env.VITE_API_URL;
 
   // Ambil token dari localStorage
+  // postcontext.jsx
   const getToken = () => {
     const token = localStorage.getItem("token");
     if (!token) return null;
-    // pastikan token murni tanpa spasi atau 'Bearer '
-    return token.replace(/^Bearer\s*/, "");
+    // hapus spasi ekstra atau 'Bearer ' jika ada
+    return token.trim();
   };
 
   // 🔥 FETCH SEMUA POST
@@ -42,6 +43,7 @@ export default function PostContextProvider({ children }) {
     async (newPost) => {
       try {
         const token = getToken();
+        console.log("Sending token to backend:", token);
         const res = await fetch(`${backendURL}/posts`, {
           method: "POST",
           headers: {
@@ -68,6 +70,7 @@ export default function PostContextProvider({ children }) {
     async (id, updatedPost) => {
       try {
         const token = getToken();
+        console.log("Sending token to backend:", token);
         const res = await fetch(`${backendURL}/posts/${id}`, {
           method: "PUT",
           headers: {
@@ -96,6 +99,7 @@ export default function PostContextProvider({ children }) {
     async (id) => {
       try {
         const token = getToken();
+        console.log("Sending token to backend:", token);
         const res = await fetch(`${backendURL}/posts/${id}`, {
           method: "DELETE",
           headers: token ? { Authorization: `Bearer ${token}` } : {},
