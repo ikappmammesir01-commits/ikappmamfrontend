@@ -21,9 +21,10 @@ export default function PostContextProvider({ children }) {
   const fetchPosts = useCallback(async () => {
     try {
       const token = getToken();
+      console.log("Sending token to backend:", token); // 🔥 debug
       const res = await fetch(`${backendURL}/posts`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
-        credentials: "include", // optional, kalau pakai cookie
+        credentials: "include",
       });
       const data = await res.json();
       setPosts(data);
