@@ -1,74 +1,122 @@
-import { createContext, useState, useEffect, useCallback } from 'react'
+// postcontext.jsx
+import { createContext, useState, useEffect, useCallback } from "react";
 
-export const PostContext = createContext()
+export const PostContext = createContext();
 
 export default function PostContextProvider({ children }) {
-  const [posts, setPosts] = useState([])
+  const [posts, setPosts] = useState([]);
 
-  const backendURL = import.meta.env.VITE_API_URL  // ← taruh di atas
+  // Backend URL dari environment variable
+  const backendURL = import.meta.env.VITE_API_URL;
 
-  // 🔥 FETCH DARI BACKEND
+  // Ambil token dari localStorage
+  const getToken = () => localStorage.getItem("token");
+
+  // 🔥 FETCH SEMUA POST
   const fetchPosts = useCallback(async () => {
     try {
-      const res = await fetch(`${backendURL}/posts`)
-      const data = await res.json()
-      setPosts(data)
+      const token = getToken();
+      const res = await fetch(`${backendURL}/posts`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include", // optional, kalau pakai cookie
+      });
+      const data = await res.json();
+      setPosts(data);
     } catch (err) {
-      console.error(err)
+      console.error("Error fetching posts:", err);
     }
-  }, [backendURL])
+  }, [backendURL]);
 
   useEffect(() => {
-    fetchPosts()
-  }, [fetchPosts])
+    fetchPosts();
+  }, [fetchPosts]);
 
-  const addPost = useCallback(async (newPost) => {
-    const res = await fetch(`${backendURL}/posts`, {   // ← ganti localhost
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(newPost),
-    })
+  // 🔥 ADD POST
+  const addPost = useCallback(
+    async (newPost) => {
+      try {
+        const token = getToken();
+        const res = await fetch(`${backendURL}/posts`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          credentials: "include",
+          body: JSON.stringify(newPost),
+        });
 
-    if (!res.ok) throw new Error('Gagal menambahkan post')
+        if (!res.ok) throw new Error("Gagal menambahkan post");
+        const data = await res.json();
+        setPosts((prev) => [data, ...prev]);
+      } catch (err) {
+        console.error(err);
+        throw err;
+      }
+    },
+    [backendURL]
+  );
 
-    const data = await res.json()
-    setPosts((prev) => [data, ...prev])
-  }, [backendURL])
+  // 🔥 UPDATE POST
+  const updatePost = useCallback(
+    async (id, updatedPost) => {
+      try {
+        const token = getToken();
+        const res = await fetch(`${backendURL}/posts/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          credentials: "include",
+          body: JSON.stringify(updatedPost),
+        });
 
-  const updatePost = useCallback(async (id, updatedPost) => {
-    const res = await fetch(`${backendURL}/posts/${id}`, {  // ← ganti localhost
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(updatedPost),
-    })
+        if (!res.ok) throw new Error("Gagal update post");
+        const data = await res.json();
+        setPosts((prev) =>
+          prev.map((post) => (post._id === id ? data : post))
+        );
+      } catch (err) {
+        console.error("Error updating post:", err);
+        throw err;
+      }
+    },
+    [backendURL]
+  );
 
-    if (!res.ok) throw new Error('Gagal update post')
+  // 🔥 DELETE POST
+  const deletePost = useCallback(
+    async (id) => {
+      try {
+        const token = getToken();
+        const res = await fetch(`${backendURL}/posts/${id}`, {
+          method: "DELETE",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          credentials: "include",
+        });
 
-    const data = await res.json()
-    setPosts((prev) =>
-      prev.map((post) => (post._id === id ? data : post))
-    )
-  }, [backendURL])
+        if (!res.ok) throw new Error("Gagal hapus post");
+        setPosts((prev) => prev.filter((post) => post._id !== id));
+      } catch (err) {
+        console.error(err);
+        throw err;
+      }
+    },
+    [backendURL]
+  );
 
-  const deletePost = useCallback(async (id) => {
-    await fetch(`${backendURL}/posts/${id}`, {  // ← ganti localhost
-      method: "DELETE",
-      credentials: "include",
-    })
-
-    setPosts((prev) => prev.filter((post) => post._id !== id))
-  }, [backendURL])
-
+  // 🔥 GET SINGLE POST
   const getPost = useCallback(
     (id) => posts.find((post) => post._id === id),
     [posts]
-  )
+  );
 
   return (
-    <PostContext.Provider value={{ posts, addPost, updatePost, deletePost, getPost }}>
+    <PostContext.Provider
+      value={{ posts, addPost, updatePost, deletePost, getPost }}
+    >
       {children}
     </PostContext.Provider>
-  )
+  );
 }
