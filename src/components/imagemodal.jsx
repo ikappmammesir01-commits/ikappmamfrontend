@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useImageUpload } from '../hooks/useImageUpload'
+import { useImageUpload } from '../hooks/useimageupload'
 import toast from 'react-hot-toast'
 
 export default function ImageModal({ isOpen, onClose, onInsert }) {
