@@ -6,7 +6,7 @@ import EditPost from "./pages/editpost"
 import LandingPage from "./landingpage"
 import Login from "./pages/login"
 
-import ProtectedRoute from "./components/ProtectedRoute"
+import ProtectedRoute from "./components/protectedroute"
 
 function App() {
   return (
