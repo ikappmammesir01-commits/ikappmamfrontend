@@ -10,7 +10,12 @@ export default function PostContextProvider({ children }) {
   const backendURL = import.meta.env.VITE_API_URL;
 
   // Ambil token dari localStorage
-  const getToken = () => localStorage.getItem("token");
+  const getToken = () => {
+    const token = localStorage.getItem("token");
+    if (!token) return null;
+    // pastikan token murni tanpa spasi atau 'Bearer '
+    return token.replace(/^Bearer\s*/, "");
+  };
 
   // 🔥 FETCH SEMUA POST
   const fetchPosts = useCallback(async () => {
