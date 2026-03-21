@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import ImageModal from './ImageModal'
+import ImageModal from './imagemodal'
 
 export default function Toolbar({ editor }) {
   const [showImageModal, setShowImageModal] = useState(false)
