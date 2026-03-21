@@ -40,8 +40,14 @@ export default function Login() {
       }
       
       // 🔥 PENTING: simpan token murni JWT, tanpa "Bearer "
+      // login.jsx
       localStorage.setItem("token", data.token);
       localStorage.setItem("loggedIn", "true");
+      
+      // beri timeout minimal sebelum redirect supaya PostContext bisa membaca token
+      setTimeout(() => {
+        window.location.href = "/posts";
+      }, 50);
       
       console.log("LOGIN SUCCESS");
       console.log("Token:", localStorage.getItem("token"));
